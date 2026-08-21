@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Aula Sándwich — Colegio Alemán de Guadalajara</title>
+<style>
+:root{--blue:#1238ff;--green:#159956;--red:#a90000;--purple:#7a1f50;--black:#050505;--bg:#f4f6f8;--card:#fff;--text:#17212b;--muted:#65707c}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#fff,#f7f8fa);padding:30px 24px;border-bottom:1px solid #ddd} .wrap{max-width:1200px;margin:0 auto}
+.tag{display:inline-block;background:#e8f5ee;color:#0c6a3a;border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+h1{margin:14px 0 8px;font-size:42px} h2{margin-top:0} p{line-height:1.5}
+.topActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.action{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-radius:12px;padding:11px 14px;font-weight:800;border:1px solid #cfd5dc;background:#fff;color:#17212b}
+.action.primary{background:#111;color:#fff;border-color:#111}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;margin:24px auto}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.phase{width:100%;border:0;border-radius:18px;color:white;padding:15px 16px;margin:7px 0;text-align:left;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.15s}
+.phase:hover{transform:translateX(4px)} .phase.active{outline:4px solid rgba(0,0,0,.12);transform:scale(1.02)} .ico{font-size:26px}
+.blue{background:var(--blue)}.green{background:var(--green)}.red{background:var(--red)}.purple{background:var(--purple)}.black{background:var(--black)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px} .pill{background:#eef1f4;border-radius:999px;padding:7px 10px;font-size:13px;font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px} .mini{background:#f8fafc;border:1px solid #e6e8eb;border-radius:16px;padding:14px} .mini h3{margin:0 0 6px;font-size:16px}
+.warn{background:#fff5d6;border-left:6px solid #f2b705;border-radius:14px;padding:14px;margin-top:12px} .examples li{margin-bottom:10px}
+.builder{margin:0 auto 24px} .row{border:1px solid #ddd;border-radius:16px;padding:14px;margin:10px 0}
+.row select,.row input,.search{width:100%;padding:11px;border:1px solid #c9ced5;border-radius:11px;font-size:15px;background:white}
+.bar{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden} .bar div{height:100%;background:#111}
+.libraryHeader{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap} .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.smallbtn{border:1px solid #ccc;background:white;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:700} .smallbtn.on{background:#111;color:white}
+.methodGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.methodCard{border:1px solid #e0e3e7;border-top:7px solid var(--phase-color);border-radius:18px;padding:16px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.04);display:flex;flex-direction:column}
+.methodTitle{font-size:18px;font-weight:900;margin:0 0 3px} .methodDe{color:#5c6570;font-size:14px;font-weight:700;margin-bottom:10px}
+.phaseBadge{display:inline-block;align-self:flex-start;color:white;background:var(--phase-color);padding:5px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:11px}
+.langLabel{font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:900;color:#66717d;margin-top:8px} .desc{font-size:13.5px;color:#303a44;margin:3px 0}
+.pdfBtn{margin-top:auto;padding-top:12px} .pdfBtn a{display:block;text-align:center;text-decoration:none;color:#111;border:1px solid #cfd5dc;border-radius:10px;padding:8px;font-size:13px;font-weight:800;background:#fafafa}
+.summary{background:#111;color:#fff;border-radius:20px;padding:18px;margin-bottom:18px} .summary strong{font-size:26px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .count{background:rgba(255,255,255,.13);padding:7px 9px;border-radius:999px;font-size:12px}
+
+.certificateBox{margin:0 auto 24px;background:linear-gradient(135deg,#fff,#f7f8fa);border:1px solid #dfe3e8;border-radius:22px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.certificateBox .certGrid{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+.certificateBox input{width:100%;padding:12px;border:1px solid #c9ced5;border-radius:11px;font-size:15px}
+.certNote{font-size:13px;color:#65707c;margin-top:7px}
+.certStatus{margin-top:12px;padding:11px 13px;border-radius:12px;background:#f4f6f8;font-size:14px}
+.certStatus.ok{background:#e8f5ee;color:#0b6b3a}
+.certStatus.warn{background:#fff5d6;color:#765700}
+.certBtn{border:0;border-radius:12px;padding:12px 16px;background:#111;color:#fff;font-weight:800;cursor:pointer}
+.certBtn:disabled{background:#9aa1a9;cursor:not-allowed}
+@media(max-width:700px){.certificateBox .certGrid{grid-template-columns:1fr}}
+
+footer{padding:30px;text-align:center;color:#666}
+@media(max-width:980px){.methodGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}h1{font-size:32px}}
+@media(max-width:620px){.methodGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<span class="tag">Recurso interactivo para profesores de nuevo ingreso</span>
+<h1>Simulador de Aula Sándwich</h1>
+<p>Explora, diseña y evalúa una clase con las cinco fases de la metodología sándwich del Colegio. La biblioteca metodológica incorpora <b>todas las tarjetas del documento Methodenkarten</b>, en español y alemán.</p>
+<div class="topActions">
+<a class="action primary" href="#metodos">📚 Explorar tarjetas de método</a>
+<a class="action" href="#constructor">🧩 Ir al constructor de clase</a>
+<a class="action" href="Methodenkarten.pdf" download>⬇ Descargar PDF de tarjetas / Methodenkarten herunterladen</a>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<section class="grid">
+<div class="card"><h2>Las cinco fases / Die fünf Phasen</h2><div id="phases"></div></div>
+<div class="card" id="detail"></div>
+</section>
+
+
+
+<section class="card" id="metodos">
+<div class="libraryHeader">
+<div><h2>Biblioteca completa de tarjetas de método</h2><p>Methodenkarten — español / Deutsch. Ningún método del PDF fue eliminado.</p></div>
+<div style="min-width:280px"><input class="search" id="search" placeholder="Buscar método / Methode suchen…" oninput="renderMethods()"></div>
+</div>
+<div class="summary"><strong>41 métodos</strong><div class="counts" id="counts"></div></div>
+<div class="filters" id="filterBtns"></div>
+<div class="methodGrid" id="methodGrid"></div>
+</section>
+<section class="card builder" id="constructor">
+<h2>Constructor de clase / Unterrichtsplaner</h2>
+<p>Define primero las metas de la clase y después selecciona una tarjeta de método para cada momento de la metodología sándwich.</p>
+
+<div class="cols" style="margin-bottom:16px">
+  <label class="mini">
+    <h3>Meta de comprensión</h3>
+    <p style="margin-top:0;color:#65707c;font-size:13px">¿Qué comprensión profunda deberá construir el alumno?</p>
+    <textarea id="understandingGoal" style="width:100%;min-height:100px;padding:11px;border:1px solid #c9ced5;border-radius:11px;font-size:15px;resize:vertical" placeholder="Ejemplo: Comprender que la proporcionalidad permite modelar relaciones entre cantidades en situaciones de la vida cotidiana."></textarea>
+  </label>
+
+  <label class="mini">
+    <h3>Meta de aprendizaje</h3>
+    <p style="margin-top:0;color:#65707c;font-size:13px">¿Qué deberá saber o ser capaz de hacer al finalizar la clase?</p>
+    <textarea id="learningGoal" style="width:100%;min-height:100px;padding:11px;border:1px solid #c9ced5;border-radius:11px;font-size:15px;resize:vertical" placeholder="Ejemplo: Resolver problemas de proporcionalidad directa utilizando tablas y justificar el procedimiento empleado."></textarea>
+  </label>
+</div>
+
+<label><b>Tema de clase / Unterrichtsthema</b><input id="topic" value="" placeholder="Escribe el tema de la clase / Unterrichtsthema eingeben"></label>
+
+<div style="margin-top:18px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e6e8eb">
+  <b>Ahora selecciona los momentos de la clase</b>
+  <p style="margin-bottom:0;color:#65707c;font-size:14px">Elige una tarjeta para cada fase. Puedes utilizar la biblioteca anterior para revisar cómo funciona cada método antes de seleccionarlo.</p>
+</div>
+
+<div id="builderRows"></div>
+
+<h3>Avance del diseño de la clase: <span id="score">0</span>%</h3>
+<div class="bar"><div id="scoreBar" style="width:0%"></div></div>
+<p id="advice"></p>
+</section>
+</main>
+
+
+<section class="certificateBox" id="constancia">
+<h2>Constancia de revisión del recurso</h2>
+<p>Después de revisar el recurso y completar el constructor de clase, escribe tu nombre tal como deseas que aparezca en la constancia.</p>
+<div class="certGrid">
+  <label>
+    <b>Nombre completo del profesor</b>
+    <input id="teacherName" type="text" placeholder="Escribe tu nombre completo" oninput="validateCertificate()">
+    <div class="certNote">Revisa cuidadosamente tu nombre antes de generar la constancia. Se utilizará exactamente como lo escribas.</div>
+  </label>
+  <button class="certBtn" id="certBtn" onclick="downloadCertificate()" disabled>⬇ Descargar constancia</button>
+</div>
+<div class="certStatus warn" id="certStatus">Para habilitar la constancia, completa los cinco momentos del constructor y escribe tu nombre.</div>
+</section>
+
+<footer>Recurso educativo diseñado con apoyo de IA generativa y supervisión pedagógica humana. © David Zambrano, 2026</footer>
+
+<script>
+const phases=[
+{id:'ingreso',title:'Ingreso',de:'Einstieg',icon:'🚀',color:'blue',hex:'#1238ff',min:'3–5 min',short:'Inicio que despierta interés',purpose:'Captar la atención, abrir la disposición al aprendizaje y hacer visible la ruta de la clase.',teacher:'Da sentido al inicio, organiza la participación y genera disposición.',student:'Se orienta, toma postura, anticipa y entra activamente en la experiencia.',error:'Iniciar con una explicación larga sin orientar ni involucrar al alumnado.'},
+{id:'articulacion',title:'Articulación',de:'Aktivierung / Verknüpfung',icon:'🔗',color:'green',hex:'#159956',min:'5–8 min',short:'Conexión con saberes previos',purpose:'Relacionar conocimientos previos, experiencias y vocabulario con el nuevo aprendizaje.',teacher:'Recupera y conecta lo que el grupo ya sabe con lo que está por aprender.',student:'Recuerda, organiza, compara y explicita sus conocimientos previos.',error:'Preguntar “¿se acuerdan?” y continuar aunque participe solo una minoría.'},
+{id:'asimilacion',title:'Asimilación / Insumo del nuevo conocimiento',de:'Aneignung / Input',icon:'👥',color:'red',hex:'#a90000',min:'10–15 min',short:'Construcción del nuevo conocimiento',purpose:'Presentar, explorar o estructurar contenidos nuevos mediante distintos canales y soportes.',teacher:'Explica, modela, proporciona fuentes y acompaña la comprensión.',student:'Lee, observa, escucha, interpreta, pregunta y estructura información nueva.',error:'Convertir esta fase en exposición continua donde el alumno permanece pasivo.'},
+{id:'afianzamiento',title:'Afianzamiento (Think / Pair / Share)',de:'Vertiefung / Think–Pair–Share',icon:'⚙️',color:'purple',hex:'#7a1f50',min:'12–20 min',short:'Procesamiento activo y colaboración',purpose:'Procesar, aplicar, explicar, practicar y contrastar activamente el conocimiento.',teacher:'Diseña consignas claras, organiza agrupamientos y observa evidencias de aprendizaje.',student:'Piensa, compara, argumenta, aplica, explica y mejora con otros.',error:'Confundir trabajo en equipo con aprendizaje cooperativo sin roles, producto ni propósito.'},
+{id:'reflexion',title:'Reflexión / Cierre',de:'Reflexion / Abschluss',icon:'💡',color:'black',hex:'#050505',min:'5–8 min',short:'Metacognición y transferencia',purpose:'Hacer visible qué se aprendió, cómo se aprendió y qué falta por consolidar.',teacher:'Guía la reflexión y recupera evidencias para decidir próximos pasos.',student:'Valora comprensión, estrategias, dudas, avances y posibilidades de aplicación.',error:'Cerrar solo con la tarea o con un resumen hecho únicamente por el profesor.'}
+];
+
+const methods=[{"de": "Agenda-Transparenz", "es": "Agenda: creando transparencia", "phase": "ingreso", "esDesc": "Muestra al inicio las fases de trabajo de la clase para que el alumnado conozca la ruta de aprendizaje.", "deDesc": "Zeigt zu Beginn die Arbeitsphasen der Stunde, damit die Lernenden den Lernweg kennen."}, {"de": "Barometer", "es": "Barómetro", "phase": "ingreso", "esDesc": "El alumnado toma posición físicamente en una escala o eje y justifica brevemente su elección.", "deDesc": "Die Lernenden positionieren sich auf einer Skala oder einem Achsenkreuz und begründen kurz ihre Entscheidung."}, {"de": "Blitzlicht", "es": "Flash", "phase": "ingreso", "esDesc": "En círculo, cada estudiante completa una frase y comparte una sola idea sin interrupciones.", "deDesc": "Im Kreis ergänzt jede Person einen Satzanfang und äußert genau einen Gedanken ohne Unterbrechung."}, {"de": "Zufallsgenerator", "es": "Generador de azar", "phase": "ingreso", "esDesc": "Selecciona al azar personas, grupos, tareas o turnos mediante una ruleta u otro mecanismo.", "deDesc": "Wählt spielerisch Personen, Gruppen, Aufgaben oder Reihenfolgen per Zufall aus."}, {"de": "Verabredungskarten", "es": "Tarjetas de citas", "phase": "ingreso", "esDesc": "Permiten formar parejas previamente acordadas para agilizar los cambios de agrupamiento durante la clase.", "deDesc": "Ermöglichen vorab vereinbarte Lernpartner und beschleunigen Partnerwechsel im Unterricht."}, {"de": "4 Ecken-Methode", "es": "Estrategia de 4 esquinas", "phase": "articulacion", "esDesc": "Cuatro carteles permiten expresar qué sé, qué quiero saber, qué relación tengo con el tema y con quién quiero trabajar.", "deDesc": "Vier Plakate machen Vorwissen, Lerninteressen, Bezüge zum Thema und Partnerwünsche sichtbar."}, {"de": "Advance Organizer", "es": "Organizador avanzado", "phase": "articulacion", "esDesc": "Presenta una visión global del tema mediante términos, imágenes y relaciones para conectar lo nuevo con lo conocido.", "deDesc": "Gibt mit Begriffen, Bildern und Beziehungen einen Überblick und verknüpft Neues mit Bekanntem."}, {"de": "Ampelmethode", "es": "Método de semáforo", "phase": "articulacion", "esDesc": "Con tarjetas verde, amarilla y roja, el alumnado muestra rápidamente su nivel de comprensión o seguridad.", "deDesc": "Mit grünen, gelben und roten Karten zeigen die Lernenden schnell ihren Verständnis- oder Sicherheitsgrad."}, {"de": "Geführte Entdeckung", "es": "Descubrimiento guiado", "phase": "articulacion", "esDesc": "El alumnado descubre un tema mediante apoyos del docente, por ejemplo con exploración, lluvia de ideas o experimento.", "deDesc": "Die Lernenden erschließen ein Thema mit Hilfen der Lehrkraft, z. B. durch Erkundung, Brainstorming oder Experiment."}, {"de": "Multi-Interview", "es": "Entrevista múltiple", "phase": "articulacion", "esDesc": "Cada estudiante trabaja una tarea y después enseña o guía a distintas parejas; también sirve para activar saberes previos.", "deDesc": "Jede Person bearbeitet eine Aufgabe und vermittelt sie anschließend wechselnden Partnern; auch zur Aktivierung von Vorwissen geeignet."}, {"de": "Placemat", "es": "Mantel de áreas", "phase": "articulacion", "esDesc": "Cada integrante escribe primero su idea; después el equipo compara, discute y construye una respuesta común.", "deDesc": "Jedes Gruppenmitglied notiert zunächst eigene Ideen; danach werden sie verglichen und zu einem gemeinsamen Ergebnis verdichtet."}, {"de": "5-Schritt-Lesemethode", "es": "Estrategia de lectura de los 5 pasos", "phase": "asimilacion", "esDesc": "Guía la comprensión de un texto: vistazo general, reflexión, lectura precisa, resumen y reproducción con palabras propias.", "deDesc": "Führt in fünf Schritten durch einen Text: Überblick, Reflexion, genaues Lesen, Zusammenfassen und mündliche Wiedergabe."}, {"de": "Bildergeschichten", "es": "Historia gráfica", "phase": "asimilacion", "esDesc": "El alumnado construye un texto a partir de una secuencia de imágenes cuidando contenido, variedad lingüística y título.", "deDesc": "Die Lernenden verfassen zu einer Bildfolge einen Text und achten auf Inhalt, sprachliche Vielfalt und eine passende Überschrift."}, {"de": "Diagramme", "es": "Diagramas", "phase": "asimilacion", "esDesc": "Se leen, interpretan y elaboran diagramas de columnas, barras o circulares para representar información.", "deDesc": "Diagramme werden gelesen, interpretiert und erstellt, um Informationen übersichtlich darzustellen."}, {"de": "Memoflip", "es": "Memoflip", "phase": "asimilacion", "esDesc": "Organiza y visualiza conocimientos en páginas escalonadas con estructura, textos breves, imágenes y gráficos.", "deDesc": "Systematisiert und visualisiert Wissen auf gestaffelten Seiten mit Struktur, kurzen Texten, Bildern und Grafiken."}, {"de": "Multiple Choice", "es": "Opción múltiple", "phase": "asimilacion", "esDesc": "El alumnado selecciona una respuesta correcta entre distractores plausibles para verificar comprensión.", "deDesc": "Die Lernenden wählen aus plausiblen Antwortmöglichkeiten die richtige Lösung und überprüfen so ihr Verständnis."}, {"de": "Referat", "es": "Ponencia", "phase": "asimilacion", "esDesc": "El alumnado asume el rol de experto y prepara una exposición oral con información, estructura, medios y criterios transparentes.", "deDesc": "Die Lernenden übernehmen die Expertenrolle und bereiten einen Vortrag mit Inhalt, Struktur, Medien und transparenten Kriterien vor."}, {"de": "Tabellen zeichnen", "es": "Diseñar tablas de información", "phase": "asimilacion", "esDesc": "Se leen, interpretan y elaboran tablas para representar, comparar o analizar información.", "deDesc": "Tabellen werden gelesen, interpretiert und erstellt, um Informationen darzustellen, zu vergleichen oder auszuwerten."}, {"de": "Broschüre erstellen", "es": "Elaborar folletos", "phase": "afianzamiento", "esDesc": "El alumnado sintetiza un tema en un folleto informativo o publicitario, digital o impreso.", "deDesc": "Die Lernenden verdichten ein Thema in einer informierenden oder werbenden Broschüre, digital oder auf Papier."}, {"de": "Fish Bowl", "es": "Pecera", "phase": "afianzamiento", "esDesc": "Un grupo interior discute mientras el exterior escucha; los participantes pueden intercambiar lugares para incorporarse.", "deDesc": "Ein Innenkreis diskutiert, der Außenkreis hört zu; durch Platzwechsel können weitere Lernende einsteigen."}, {"de": "Gruppenpuzzle", "es": "Rompecabezas / Jigsaw", "phase": "afianzamiento", "esDesc": "Los equipos se vuelven expertos en subtemas y después forman grupos mixtos para enseñarse mutuamente.", "deDesc": "Gruppen werden Experten für Teilthemen und vermitteln ihr Wissen anschließend in gemischten Stammgruppen."}, {"de": "Gruppenralley", "es": "Rally grupal", "phase": "afianzamiento", "esDesc": "Los equipos resuelven tareas con tiempo limitado, distribuyen el trabajo, revisan producciones de otros grupos y consolidan.", "deDesc": "Teams lösen Aufgaben unter Zeitdruck arbeitsteilig, kontrollieren fremde Ergebnisse und sichern anschließend das Wissen."}, {"de": "Haltestelle", "es": "Parada", "phase": "afianzamiento", "esDesc": "Quien termina una fase va a una ‘parada’ y se empareja con otra persona de ritmo similar para comparar y profundizar.", "deDesc": "Wer eine Phase beendet, geht zur ‘Haltestelle’ und findet dort einen Lernpartner mit ähnlichem Arbeitstempo."}, {"de": "Kugellager", "es": "Engranaje", "phase": "afianzamiento", "esDesc": "Dos círculos enfrentados generan conversaciones breves en parejas que cambian tras cada ronda.", "deDesc": "Innen- und Außenkreis bilden wechselnde Paare für kurze Gesprächsrunden."}, {"de": "Lernplakat", "es": "Cartel de aprendizaje", "phase": "afianzamiento", "esDesc": "El alumnado presenta resultados de un tema mediante un cartel planificado, elaborado, presentado y evaluado.", "deDesc": "Die Lernenden präsentieren Ergebnisse auf einem Lernplakat, das geplant, gestaltet, vorgestellt und reflektiert wird."}, {"de": "Museumrundgang", "es": "Visita al museo", "phase": "afianzamiento", "esDesc": "Los productos se exponen; grupos mezclados recorren las estaciones y un experto explica cada resultado.", "deDesc": "Arbeitsergebnisse werden ausgestellt; gemischte Gruppen besuchen sie und jeweils ein Experte erläutert das Ergebnis."}, {"de": "Partnerkorrektur", "es": "Corrección en pareja", "phase": "afianzamiento", "esDesc": "Las parejas intercambian producciones y ofrecen correcciones respetuosas con criterios claros o rúbrica.", "deDesc": "Partner tauschen Arbeiten aus und geben sich anhand klarer Kriterien respektvolle Korrekturen und Rückmeldungen."}, {"de": "Partnerpuzzle", "es": "Puzzle en pareja", "phase": "afianzamiento", "esDesc": "Dos estudiantes trabajan subtemas distintos y después intercambian información mediante preguntas preparadas.", "deDesc": "Zwei Lernende bearbeiten unterschiedliche Teilthemen und vermitteln sich anschließend die Ergebnisse anhand von Leitfragen."}, {"de": "Quiz", "es": "Trivia", "phase": "afianzamiento", "esDesc": "Preguntas con puntuación y respuesta inmediata permiten practicar y verificar conocimientos de forma lúdica.", "deDesc": "Fragen mit Punkten und sofortiger Rückmeldung ermöglichen spielerisches Üben und Überprüfen."}, {"de": "Schreibgespräch", "es": "Plática escrita", "phase": "afianzamiento", "esDesc": "En equipos, las ideas se comentan únicamente por escrito sobre una hoja común; no se permite hablar.", "deDesc": "In Gruppen werden Gedanken ausschließlich schriftlich auf einem gemeinsamen Blatt weitergeführt; gesprochen wird nicht."}, {"de": "Standbild", "es": "Imagen fija", "phase": "afianzamiento", "esDesc": "Un equipo representa con sus cuerpos una situación congelada que el resto interpreta y comenta.", "deDesc": "Eine Gruppe stellt mit ihren Körpern ein eingefrorenes Bild dar, das von den anderen interpretiert und besprochen wird."}, {"de": "Stationen", "es": "Estaciones", "phase": "afianzamiento", "esDesc": "Diversas tareas sobre un mismo tema se distribuyen en estaciones con distintos niveles y formas de trabajo.", "deDesc": "Verschiedene Aufgaben zu einem Thema werden als Lernstationen mit unterschiedlichen Niveaus und Sozialformen angeboten."}, {"de": "Wissen ordnen – Struktur-Lege-Technik", "es": "Organizar el conocimiento: técnica de estructuración", "phase": "afianzamiento", "esDesc": "Los conceptos centrales se organizan en tarjetas; después se comparan las estructuras y se justifican las relaciones.", "deDesc": "Zentrale Begriffe werden auf Karten strukturiert; anschließend werden die Anordnungen verglichen und begründet."}, {"de": "Wer wird Millionär?", "es": "¿Quién quiere ser millonario?", "phase": "afianzamiento", "esDesc": "Los equipos crean y responden preguntas de cuatro opciones en formato de concurso, usando comodines si se desea.", "deDesc": "Teams entwickeln und beantworten Vierfachwahl-Fragen im Quizshow-Format, optional mit Jokern."}, {"de": "Dreischritt", "es": "Tres pasos (Think–Pair–Share)", "phase": "afianzamiento", "esDesc": "Pensar individualmente, comparar o explicar en pareja y compartir finalmente en grupo.", "deDesc": "Zuerst individuell denken, dann in Paaren vergleichen oder erklären und anschließend im Plenum teilen."}, {"de": "Rollenspiel", "es": "Juego de roles", "phase": "afianzamiento", "esDesc": "El alumnado representa una situación adoptando papeles definidos o espontáneos para explorar perspectivas.", "deDesc": "Die Lernenden stellen eine Situation in festgelegten oder spontanen Rollen dar und erkunden verschiedene Perspektiven."}, {"de": "6-3-5 Methode", "es": "Estrategia 6-3-5", "phase": "afianzamiento", "esDesc": "En grupos de seis, cada integrante aporta ideas por escrito y desarrolla las de otros en rondas sucesivas.", "deDesc": "In Sechsergruppen werden Ideen schriftlich entwickelt, weitergegeben und in mehreren Runden ergänzt."}, {"de": "Lerntempo-Duett", "es": "Aprendizaje tempoduet", "phase": "afianzamiento", "esDesc": "Alterna trabajo individual y en pareja respetando el ritmo propio; quienes terminan en tiempos similares forman tándem.", "deDesc": "Wechselt zwischen Einzel- und Partnerarbeit im eigenen Tempo; Lernende mit ähnlichem Tempo bilden ein Tandem."}, {"de": "Buddy Book", "es": "Buddy Book", "phase": "reflexion", "esDesc": "Pequeño cuadernillo para registrar vocabulario, fórmulas, notas o reflexiones y decidir qué es esencial del tema.", "deDesc": "Kleines Faltbuch für Vokabeln, Formeln, Notizen oder Reflexionen; es fokussiert auf das Wesentliche."}, {"de": "Kofferpacken", "es": "Hacer las maletas", "phase": "reflexion", "esDesc": "Al final, cada estudiante añade a la ‘maleta’ una idea o palabra aprendida, recuperando lo trabajado en la clase.", "deDesc": "Am Ende packt jede Person einen neuen Lerninhalt oder Begriff in den ‘Koffer’ und wiederholt so das Gelernte."}, {"de": "Lerntagebuch", "es": "Diario de aprendizaje", "phase": "reflexion", "esDesc": "El alumnado documenta qué aprendió, cómo lo aprendió y qué factores favorecieron o dificultaron su proceso.", "deDesc": "Die Lernenden dokumentieren, was und wie sie gelernt haben und welche Faktoren den Lernprozess beeinflusst haben."}];
+let active='ingreso';
+let filter='todos';
+
+function phaseObj(id){return phases.find(p=>p.id===id)}
+function methodsForPhase(id){return methods.filter(m=>m.phase===id)}
+
+function renderPhases(){
+ document.getElementById('phases').innerHTML=phases.map(p=>`<button class="phase ${p.color} ${p.id===active?'active':''}" onclick="active='${p.id}';renderCore()"><span class="ico">${p.icon}</span><span>${p.title}<br><small>${p.de}</small></span></button>`).join('')
+}
+function renderDetail(){
+ const p=phaseObj(active);
+ const sample=methodsForPhase(active).slice(0,4).map(m=>`<li><b>${m.es}</b> / ${m.de}</li>`).join('');
+ document.getElementById('detail').innerHTML=`<h2>${p.icon} ${p.title}</h2><p><b>${p.de}</b></p><div class="meta"><span class="pill">${p.min}</span><span class="pill">${methodsForPhase(active).length} métodos clasificados</span></div><div class="cols"><div class="mini"><h3>Propósito</h3><p>${p.purpose}</p></div><div class="mini"><h3>Rol del docente</h3><p>${p.teacher}</p></div><div class="mini"><h3>Rol del alumno</h3><p>${p.student}</p></div><div class="mini"><h3>Algunos métodos</h3><ul>${sample}</ul></div></div><div class="warn"><b>Error común:</b> ${p.error}</div>`;
+}
+function renderBuilder(){
+ document.getElementById('builderRows').innerHTML=phases.map(p=>`<div class="row"><b>${p.icon} ${p.title} / ${p.de}</b><select class="methodSelect" data-phase="${p.id}" onchange="updateProgress()"><option value="">Selecciona una actividad / Methode auswählen</option>${methodsForPhase(p.id).map(m=>`<option value="${m.es} / ${m.de}">${m.es} / ${m.de}</option>`).join('')}</select></div>`).join('');
+ document.getElementById('advice').innerText='Selecciona una actividad para cada momento. La barra avanzará conforme completes las cinco fases.';
+ updateProgress();
+}
+function renderCounts(){
+ document.getElementById('counts').innerHTML=phases.map(p=>`<span class="count">${p.title}: ${methodsForPhase(p.id).length}</span>`).join('');
+}
+function renderFilters(){
+ const all=`<button class="smallbtn ${filter==='todos'?'on':''}" onclick="filter='todos';renderMethods()">Todos / Alle</button>`;
+ document.getElementById('filterBtns').innerHTML=all+phases.map(p=>`<button class="smallbtn ${filter===p.id?'on':''}" onclick="filter='${p.id}';renderMethods()">${p.title} / ${p.de}</button>`).join('');
+}
+function esc(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function renderMethods(){
+ renderFilters();
+ const q=esc(document.getElementById('search').value||'');
+ const list=methods.filter(m=>(filter==='todos'||m.phase===filter) && (!q || esc(m.es+' '+m.de+' '+m.esDesc+' '+m.deDesc).includes(q)));
+ document.getElementById('methodGrid').innerHTML=list.map(m=>{
+   const p=phaseObj(m.phase);
+   return `<article class="methodCard" style="--phase-color:${p.hex}">
+     <span class="phaseBadge">${p.title} / ${p.de}</span>
+     <h3 class="methodTitle">${m.es}</h3>
+     <div class="methodDe">${m.de}</div>
+     <div class="langLabel">ES · Cómo funciona</div><p class="desc">${m.esDesc}</p>
+     <div class="langLabel">DE · Kurz erklärt</div><p class="desc">${m.deDesc}</p>
+     <div class="pdfBtn"><a href="Methodenkarten.pdf" target="_blank">Ver tarjeta original / Originalkarte ansehen ↗</a></div>
+   </article>`;
+ }).join('');
+ if(!list.length) document.getElementById('methodGrid').innerHTML='<p>No se encontraron métodos / Keine Methoden gefunden.</p>';
+}
+
+function updateProgress(){
+ const selects=[...document.querySelectorAll('.methodSelect')];
+ const selected=selects.filter(s=>s.value!=='').length;
+ const total=selects.length || 5;
+ const pct=Math.round((selected/total)*100);
+ document.getElementById('score').innerText=pct;
+ document.getElementById('scoreBar').style.width=pct+'%';
+
+ let msg='';
+ if(pct===0){
+   msg='Comienza seleccionando una actividad para el primer momento de la clase.';
+ } else if(pct<100){
+   msg=`Has seleccionado ${selected} de ${total} momentos. Continúa hasta completar la secuencia.`;
+ } else {
+   msg='Secuencia completa: ya has seleccionado una actividad para los cinco momentos de la metodología sándwich.';
+ }
+ document.getElementById('advice').innerText=msg;
+ validateCertificate();
+}
+
+
+function validateCertificate(){
+ const nameEl=document.getElementById('teacherName');
+ const btn=document.getElementById('certBtn');
+ const status=document.getElementById('certStatus');
+ if(!nameEl || !btn || !status) return;
+ const name=nameEl.value.trim();
+ const selects=[...document.querySelectorAll('.methodSelect')];
+ const complete=selects.length===5 && selects.every(s=>s.value!=='');
+ btn.disabled=!(complete && name.length>=3);
+ if(!complete){
+   status.className='certStatus warn';
+   status.innerText='Completa los cinco momentos del constructor para habilitar la constancia.';
+ }else if(name.length<3){
+   status.className='certStatus warn';
+   status.innerText='La secuencia está completa. Escribe y revisa tu nombre para generar la constancia.';
+ }else{
+   status.className='certStatus ok';
+   status.innerText='Listo. Verifica que tu nombre esté escrito correctamente y descarga tu constancia.';
+ }
+}
+
+function downloadCertificate(){
+ const name=document.getElementById('teacherName').value.trim();
+ const understanding=(document.getElementById('understandingGoal')?.value || '').trim();
+ const learning=(document.getElementById('learningGoal')?.value || '').trim();
+ const topic=(document.getElementById('topic')?.value || '').trim();
+ const selects=[...document.querySelectorAll('.methodSelect')];
+
+ if(name.length<3 || selects.length!==5 || !selects.every(s=>s.value!=='')){
+   validateCertificate();
+   return;
+ }
+
+ const selectedActivities=selects.map((s,i)=>({
+   phase: phases[i].title,
+   phaseDe: phases[i].de,
+   activity: s.value
+ }));
+
+ const escHtml=(value)=>String(value || '').replace(/[&<>"']/g, c=>({
+   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+ }[c]));
+
+ const safeName=escHtml(name);
+ const safeTopic=escHtml(topic || 'No especificado');
+ const safeUnderstanding=escHtml(understanding || 'No especificada');
+ const safeLearning=escHtml(learning || 'No especificada');
+
+ const activityRows=selectedActivities.map(a=>`
+   <tr>
+     <td><strong>${escHtml(a.phase)}</strong><br><span>${escHtml(a.phaseDe)}</span></td>
+     <td>${escHtml(a.activity)}</td>
+   </tr>`).join('');
+
+ const date=new Date();
+ const dateText=date.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+ const certId='CAG-MS-'+date.getFullYear()+'-'+String(Date.now()).slice(-7);
+
+ const doc=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Constancia - ${safeName}</title>
+ <style>
+ @page{size:letter landscape;margin:0}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#151515}
+ .sheet{width:11in;min-height:8.5in;padding:.32in;background:#fff}
+ .frame{min-height:7.86in;border:4px solid #111;padding:8px}
+ .inner{min-height:7.62in;border:1.5px solid #b51b1b;padding:.28in .48in .32in;text-align:center}
+ .flag{display:flex;width:150px;height:7px;margin:0 auto 12px}.flag span{flex:1}.b{background:#111}.r{background:#c80000}.y{background:#f2c300}
+ .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#5e646b}
+ h1{font-family:Georgia,'Times New Roman',serif;font-size:27px;margin:7px 0}
+ .lead{font-family:Georgia,'Times New Roman',serif;font-size:14px;margin:0}
+ .name{font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:700;border-bottom:1px solid #777;display:inline-block;min-width:58%;padding:2px 15px 4px;margin:4px 0 7px}
+ .body{font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.35;margin:0 auto 4px}
+ .resource{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:16px;margin:3px 0 8px}
+ .evidence{margin:9px auto 0;text-align:left;max-width:930px;border-top:1px solid #bbb;padding-top:7px}
+ .evidence h2{text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:15px;margin:0 0 7px}
+ .goalGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+ .goal{border:1px solid #d8d8d8;border-radius:7px;padding:6px 8px;background:#fafafa;font-size:10.2px;line-height:1.25}
+ .goal.full{grid-column:1/-1}
+ .label{font-weight:800;color:#333;display:block;margin-bottom:2px}
+ table{width:100%;border-collapse:collapse;font-size:9.5px;line-height:1.15}
+ th{background:#111;color:#fff;text-align:left;padding:5px 7px}
+ td{border:1px solid #d5d5d5;padding:4px 7px;vertical-align:top}
+ td:first-child{width:31%} td span{color:#666;font-size:8.8px}
+ .meta{display:flex;justify-content:center;gap:42px;margin-top:7px;font-size:9.5px;color:#555}
+ .foot{margin-top:6px;font-size:8.5px;color:#777;text-align:center}
+ </style></head><body>
+ <div class="sheet"><div class="frame"><div class="inner">
+ <div class="flag"><span class="b"></span><span class="r"></span><span class="y"></span></div>
+ <div class="eyebrow">Colegio Alemán de Guadalajara</div>
+ <h1>Constancia de revisión</h1>
+ <p class="lead">Se hace constar que</p>
+ <div class="name">${safeName}</div>
+ <p class="body">ha realizado la revisión del recurso educativo interactivo</p>
+ <p class="resource">“Simulador de Aula Sándwich”</p>
+
+ <div class="evidence">
+   <h2>Evidencia del ejercicio realizado en el constructor de clase</h2>
+   <div class="goalGrid">
+     <div class="goal full"><span class="label">Tema de clase</span>${safeTopic}</div>
+     <div class="goal"><span class="label">Meta de comprensión</span>${safeUnderstanding}</div>
+     <div class="goal"><span class="label">Meta de aprendizaje</span>${safeLearning}</div>
+   </div>
+   <table>
+     <thead><tr><th>Momento de la metodología sándwich</th><th>Actividad seleccionada</th></tr></thead>
+     <tbody>${activityRows}</tbody>
+   </table>
+ </div>
+
+ <div class="meta"><span>Fecha: ${dateText}</span><span>ID: ${certId}</span></div>
+ <div class="foot">Recurso educativo diseñado con apoyo de IA generativa y supervisión pedagógica humana. © David Zambrano, 2026</div>
+ </div></div></div>
+ <script>window.onload=()=>{setTimeout(()=>window.print(),250)}<\/script>
+ </body></html>`;
+
+ const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='Constancia_Metodologia_Sandwich_'+name.replace(/\s+/g,'_')+'.html';
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function renderCore(){renderPhases();renderDetail()}
+renderCore(); renderBuilder(); renderCounts(); renderMethods(); validateCertificate();
+</script>
+</body>
+</html>
